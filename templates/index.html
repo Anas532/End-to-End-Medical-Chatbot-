@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h2>Medical Chatbot</h2>
+      <p>Ask a health-related question</p>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="bot-message message">
+        Hello! I am your medical assistant. How can I help you today?
+      </div>
+    </div>
+
+    <form class="chat-input-area" id="chat-form">
+      <input 
+        type="text" 
+        id="user-input" 
+        placeholder="Type your question..." 
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const chatForm = document.getElementById("chat-form");
+    const userInput = document.getElementById("user-input");
+    const chatBox = document.getElementById("chat-box");
+
+    function addMessage(message, className) {
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", className);
+      msgDiv.textContent = message;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      addMessage(message, "user-message");
+      userInput.value = "";
+
+      addMessage("Typing...", "bot-message");
+
+      try {
+        const response = await fetch("/get", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ msg: message })
+        });
+
+        const data = await response.json();
+
+        chatBox.lastChild.remove();
+        addMessage(data.answer || "Sorry, I could not understand that.", "bot-message");
+
+      } catch (error) {
+        chatBox.lastChild.remove();
+        addMessage("Error connecting to server.", "bot-message");
+      }
+    });
+  </script>
+</body>
+</html>
